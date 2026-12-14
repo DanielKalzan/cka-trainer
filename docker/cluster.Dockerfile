@@ -1,11 +1,11 @@
 # Tiny image that manages the kind cluster through the host's Docker socket.
 
 # kubectl copied from the pinned kind node image — no dl.k8s.io dependency.
-FROM kindest/node:v1.35.5@sha256:ce977ae6d65918d0b58a5f8b5e940429c2ce42fa3a5619ec2bbc60b949c0ac95 AS k8s-bins
+FROM kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5 AS k8s-bins
 
 FROM docker:28-cli
 
-ARG KIND_VERSION=v0.32.0
+ARG KIND_VERSION=v0.33.0
 
 RUN apk add --no-cache bash curl \
   && arch="$(apk --print-arch)" \

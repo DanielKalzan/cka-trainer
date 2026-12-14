@@ -3,7 +3,7 @@
 
 # kubectl comes from the pinned kind node image: exact version match with the
 # cluster, no dependency on dl.k8s.io (kubectl is static, works anywhere).
-FROM kindest/node:v1.35.5@sha256:ce977ae6d65918d0b58a5f8b5e940429c2ce42fa3a5619ec2bbc60b949c0ac95 AS k8s-bins
+FROM kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5 AS k8s-bins
 
 FROM node:24-bookworm
 

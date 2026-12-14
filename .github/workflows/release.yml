@@ -55,6 +55,7 @@ jobs:
         with:
           cluster_name: cka-trainer
           config: kind-config.yaml
+          version: v0.33.0
 
       - name: Export kubeconfig
         run: kind get kubeconfig --name cka-trainer > .kubeconfig
