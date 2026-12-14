@@ -35,9 +35,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# cka-trainer local cluster
+# cka-trainer local cluster & progress db
 /.kubeconfig
 /bin/
+/data/
 
 
 .agents

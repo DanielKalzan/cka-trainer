@@ -6,7 +6,7 @@ A gamified, self-paced study web app for the CKA (Certified Kubernetes Administr
 ## Stack
 - Next.js 14 (App Router), TypeScript (strict)
 - Tailwind CSS
-- State: Zustand with `persist` middleware → localStorage, for progress/gamification only
+- State: Zustand (`localStorage` cache) synced to SQLite (`data/cka-trainer.db` via Node 24 `node:sqlite`) through Next.js `/api/progress` routes
 - Charts: Recharts (radar chart for domain readiness)
 - Icons: lucide-react
 - Animation: framer-motion — used sparingly, only for gamification feedback (XP gain, level up, streak)
@@ -45,7 +45,7 @@ Passing threshold: 66%.
 - Exercise setup is a real manifest applied to a dedicated namespace (`ex-<exerciseId>-<timestamp>`), except node-level troubleshooting scenarios, which use a `setup()`/`teardown()` script under `/scripts/scenarios/` instead.
 - Reset = delete the exercise namespace and reapply/rerun setup. Clean up abandoned exercise namespaces periodically — don't let them accumulate on the local `kind` cluster.
 - Lesson tips are typed `'exam-tip' | 'deep-dive'`. `deep-dive` content renders collapsed/optional in the UI — it's context, not required memorization.
-- Gamification, content schemas (lessons/quiz), and routing are backend-free and should stay that way — only the terminal/exercise layer talks to the local cluster and backend.
+- Gamification logic (`lib/gamification/`) and content schemas (`content/`) are pure/static; persistence is handled via Next.js `/api/progress` routes backed by `lib/server/progressDb.ts` (SQLite at `./data/cka-trainer.db`).
 - Keep components small and colocated with their route where possible.
 - `kubectl` output is now real terminal output via PTY — no formatting logic needed for `get`/`describe`, that's the whole point.
 

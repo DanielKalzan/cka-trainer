@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { syncSnapshotToServer } from "@/lib/client/progressSync";
 import type { DomainId } from "@/lib/constants/domains";
 
 export interface ExamTaskResult {
@@ -30,14 +31,19 @@ export interface ExamAttempt {
 interface ExamStore {
   attempts: Record<string, ExamAttempt>;
   recordAttempt: (attempt: ExamAttempt) => void;
+  hydrateFromServer: (attempts: Record<string, ExamAttempt>) => void;
 }
 
 export const useExamStore = create<ExamStore>()(
   persist(
     (set, get) => ({
       attempts: {},
-      recordAttempt: (attempt) =>
-        set({ attempts: { ...get().attempts, [attempt.id]: attempt } }),
+      recordAttempt: (attempt) => {
+        const nextAttempts = { ...get().attempts, [attempt.id]: attempt };
+        set({ attempts: nextAttempts });
+        syncSnapshotToServer({ examAttempts: nextAttempts });
+      },
+      hydrateFromServer: (attempts) => set({ attempts }),
     }),
     {
       name: "cka-exam-attempts",

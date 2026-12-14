@@ -2,6 +2,10 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import {
+  resetProgressOnServer,
+  syncSnapshotToServer,
+} from "@/lib/client/progressSync";
 import type { DomainId } from "@/lib/constants/domains";
 import { newlyEarnedBadges } from "@/lib/gamification/badges";
 import { todayKey } from "@/lib/gamification/streak";
@@ -36,6 +40,7 @@ interface ProgressStore extends ProgressData {
   recordQuizRun: (domainId: DomainId, correct: number, total: number) => void;
   recordExercisePass: (input: ExercisePassInput) => void;
   dismissEvent: (id: number) => void;
+  hydrateFromServer: (data: ProgressData) => void;
   resetProgress: () => void;
 }
 
@@ -80,7 +85,9 @@ export const useProgressStore = create<ProgressStore>()(
           events.push({ id: eventSeq++, type: "badge", text: `Badge earned: ${b.name}` });
         }
 
-        set({ ...withActivity, badges, events: [...before.events, ...events] });
+        const nextProgress: ProgressData = { ...withActivity, badges };
+        set({ ...nextProgress, events: [...before.events, ...events] });
+        syncSnapshotToServer({ progress: nextProgress });
       }
 
       return {
@@ -170,7 +177,20 @@ export const useProgressStore = create<ProgressStore>()(
 
         dismissEvent: (id) => set({ events: get().events.filter((e) => e.id !== id) }),
 
-        resetProgress: () => set({ ...EMPTY_PROGRESS, events: [] }),
+        hydrateFromServer: (data) =>
+          set({
+            xp: data.xp,
+            lessonsCompleted: data.lessonsCompleted,
+            quizBest: data.quizBest,
+            exercisesPassed: data.exercisesPassed,
+            activityDates: data.activityDates,
+            badges: data.badges,
+          }),
+
+        resetProgress: () => {
+          set({ ...EMPTY_PROGRESS, events: [] });
+          resetProgressOnServer();
+        },
       };
     },
     {
