@@ -6,7 +6,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CLUSTER_NAME="cka-trainer"
 KUBECONFIG_PATH="$REPO_ROOT/.kubeconfig"
-KIND_VERSION="v0.32.0"
+KIND_VERSION="v0.33.0"
 
 die() {
   echo "error: $*" >&2
