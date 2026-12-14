@@ -6,6 +6,7 @@ import { sweepOrphanNamespaces, teardownAllSessions } from "./exercise";
 import { KUBECONFIG_PATH } from "./pty";
 
 const PORT = Number(process.env.TERMINAL_BRIDGE_PORT ?? 3001);
+const WEB_PORT = Number(process.env.PORT ?? 3000);
 // Loopback only. The bridge hands out a shell into the cluster and has no auth
 // layer, so it must never be reachable from the LAN or the public internet —
 // network isolation is the guard. Under docker-compose the app uses the host
@@ -17,8 +18,8 @@ const HOST = "127.0.0.1";
  *  connection whose Origin isn't one of these — including a missing Origin,
  *  which is what non-browser clients send — is rejected. */
 const ALLOWED_ORIGINS = new Set([
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
+  `http://localhost:${WEB_PORT}`,
+  `http://127.0.0.1:${WEB_PORT}`,
 ]);
 
 const server = http.createServer((_req, res) => {

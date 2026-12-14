@@ -54,6 +54,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
       KUBECONFIG: /app/.kubeconfig
+      PORT: ${PORT:-3002}
 
   cluster-down:
     profiles: ["teardown"]
