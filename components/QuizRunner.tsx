@@ -40,9 +40,9 @@ export default function QuizRunner({
   const recordQuizRun = useProgressStore((s) => s.recordQuizRun);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Randomize after hydration.
     setPool(pickRandom(questions, length));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questions]);
+  }, [questions, length]);
 
   if (!pool) return null;
   const currentPool = pool;

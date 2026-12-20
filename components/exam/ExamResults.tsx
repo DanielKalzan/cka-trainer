@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock, RotateCcw, XCircle } from "lucide-react";
 import { DOMAINS, PASS_THRESHOLD } from "@/lib/constants/domains";
@@ -14,12 +14,11 @@ function formatClock(totalSeconds: number): string {
 
 export default function ExamResults({ attemptId }: { attemptId: string }) {
   const attempts = useExamStore((s) => s.attempts);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    if (useExamStore.persist.hasHydrated()) setHydrated(true);
-    return useExamStore.persist.onFinishHydration(() => setHydrated(true));
-  }, []);
+  const hydrated = useSyncExternalStore(
+    (notify) => useExamStore.persist.onFinishHydration(notify),
+    () => useExamStore.persist.hasHydrated(),
+    () => false,
+  );
 
   if (!hydrated) return null;
 

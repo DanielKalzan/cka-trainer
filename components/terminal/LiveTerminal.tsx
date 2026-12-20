@@ -212,7 +212,6 @@ const LiveTerminal = forwardRef<LiveTerminalHandle, LiveTerminalProps>(
         wsRef.current = null;
         term?.dispose();
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sessionKey, exerciseId]);
 
     return (
