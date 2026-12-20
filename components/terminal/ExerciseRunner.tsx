@@ -7,6 +7,7 @@ import {
   Clock,
   Lightbulb,
   RotateCcw,
+  X,
   XCircle,
 } from "lucide-react";
 import type { DomainId } from "@/lib/constants/domains";
@@ -38,6 +39,7 @@ export default function ExerciseRunner({ domainId, exerciseId }: ExerciseRunnerP
  *  the bridge, which grades the exercise's real cluster state. */
 function LiveRunner({ exercise }: { exercise: TerminalExercise }) {
   const terminalRef = useRef<LiveTerminalHandle>(null);
+  const sessionRef = useRef(0);
   const [sessionKey, setSessionKey] = useState(0);
   const [ready, setReady] = useState(false);
   const [namespace, setNamespace] = useState<string | null>(null);
@@ -58,8 +60,11 @@ function LiveRunner({ exercise }: { exercise: TerminalExercise }) {
   async function check() {
     const terminal = terminalRef.current;
     if (!terminal) return;
+    const session = sessionRef.current;
+    setResult(null);
     setChecking(true);
     const verdict = await terminal.check();
+    if (session !== sessionRef.current) return;
     setChecking(false);
     setResult(verdict);
     if (verdict.passed && finishedAt === null) {
@@ -77,7 +82,9 @@ function LiveRunner({ exercise }: { exercise: TerminalExercise }) {
   }
 
   function reset() {
+    sessionRef.current += 1;
     setResult(null);
+    setHintsShown(0);
     setElapsed(0);
     setFinishedAt(null);
     setReady(false);
@@ -175,7 +182,7 @@ function LiveRunner({ exercise }: { exercise: TerminalExercise }) {
           ) : (
             <XCircle className="h-5 w-5 shrink-0 text-danger" />
           )}
-          <div>
+          <div className="min-w-0 flex-1" role="status">
             <div className="font-medium">
               {result.passed
                 ? `Passed${finishedAt !== null ? ` in ${formatClock(finishedAt)}` : ""}${
@@ -185,6 +192,16 @@ function LiveRunner({ exercise }: { exercise: TerminalExercise }) {
             </div>
             <p className="mt-1 leading-relaxed text-ink/85">{result.feedback}</p>
           </div>
+          {!result.passed && (
+            <button
+              type="button"
+              aria-label="Dismiss check result"
+              onClick={() => setResult(null)}
+              className="self-start rounded p-1 text-muted transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
       ) : null}
 
