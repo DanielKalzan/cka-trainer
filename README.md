@@ -23,6 +23,20 @@ Open http://localhost:3000.
 
 ## Alternative: run everything with Docker Compose
 
+For a background session, use the Bash lifecycle script from the repository root.
+Docker and Docker Compose must be running.
+
+```bash
+bash cka.sh start          # start the app and cluster
+bash cka.sh start --build  # rebuild images before starting
+bash cka.sh status         # show app and cluster containers
+bash cka.sh logs           # follow app and initialization logs
+bash cka.sh stop           # stop the app and cluster, preserving cluster containers
+```
+
+The Compose web port defaults to 3002. Set `PORT` before starting to change it.
+The script uses the same Compose stack and kind cluster as the commands below.
+
 No local Node/kubectl needed — only Docker:
 
 ```bash
