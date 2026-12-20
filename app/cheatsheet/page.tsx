@@ -8,9 +8,17 @@ export default function CheatsheetPage() {
         title="Cheatsheet"
         subtitle="The muscle-memory set: if it's here, you should be able to type it cold."
       />
-      <div className="columns-1 gap-4 lg:columns-2 [&>section]:mb-4 [&>section]:break-inside-avoid">
+      <nav aria-label="Cheatsheet sections" className="mb-6 flex flex-wrap gap-2">
         {CHEATSHEET.map((section) => (
-          <section key={section.id} className="rounded-xl border border-edge bg-surface p-5">
+          <a key={section.id} href={`#${section.id}`}
+            className="rounded-full border border-edge bg-surface px-3 py-2 text-xs text-muted transition-colors hover:border-faint hover:text-ink">
+            {section.title}
+          </a>
+        ))}
+      </nav>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        {CHEATSHEET.map((section) => (
+          <section key={section.id} id={section.id} className="scroll-mt-4 rounded-xl border border-edge bg-surface p-5">
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
               {section.title}
             </h2>

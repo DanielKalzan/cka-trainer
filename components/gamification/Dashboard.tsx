@@ -178,29 +178,28 @@ export default function Dashboard() {
         <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
           Domains
         </h2>
-        <div className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {perDomain.map((r) => (
-            <Link key={r.domain.id} href={`/learn/${r.domain.id}`} className="group block">
-              <div className="flex items-center justify-between text-sm">
-                <span className="flex items-center gap-2">
-                  <span className="font-medium group-hover:text-accent">
-                    {r.domain.shortName}
-                  </span>
-                  <span className="font-mono text-xs text-faint">
-                    {Math.round(r.domain.weight * 100)}% of exam
-                  </span>
-                </span>
-                <span className="font-mono text-xs text-muted">
-                  {r.hasContent
-                    ? `${r.score}% · ${r.lessonsDone}/${r.lessonsTotal} lessons · ${r.exercisesDone}/${r.exercisesTotal} exercises`
-                    : "no content yet"}
-                </span>
+            <Link key={r.domain.id} href={`/learn/${r.domain.id}`}
+              className="group flex min-w-0 flex-col rounded-xl border border-edge bg-raised/40 p-4 transition-colors hover:border-faint">
+              <div className="flex items-start justify-between gap-2">
+                <r.domain.icon className="h-5 w-5 shrink-0" style={{ color: r.domain.color }} aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-muted group-hover:text-accent" aria-hidden="true" />
               </div>
-              <div className="mt-1.5 h-1.5 rounded-full bg-raised">
+              <div className="mt-3 font-medium group-hover:text-accent">{r.domain.shortName}</div>
+              <div className="mt-1 font-mono text-xs text-muted">
+                {Math.round(r.domain.weight * 100)}% of exam
+              </div>
+              <div className="mt-4 h-1.5 rounded-full bg-edge">
                 <div
                   className="h-full rounded-full transition-all"
                   style={{ width: `${r.score}%`, backgroundColor: r.domain.chartColor }}
                 />
+              </div>
+              <div className="mt-2 text-xs leading-relaxed text-muted">
+                {r.hasContent
+                  ? `${r.score}% ready · ${r.lessonsDone}/${r.lessonsTotal} lessons · ${r.exercisesDone}/${r.exercisesTotal} exercises`
+                  : "No content yet"}
               </div>
             </Link>
           ))}

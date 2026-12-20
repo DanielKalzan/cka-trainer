@@ -1,12 +1,15 @@
 "use client";
 
-import { Award, Flame, RotateCcw, Zap } from "lucide-react";
+import { useRef, useState } from "react";
+import { Award, Database, Download, Flame, RotateCcw, Upload, Zap } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { getDomain } from "@/lib/constants/domains";
 import { BADGES } from "@/lib/gamification/badges";
 import { currentStreak } from "@/lib/gamification/streak";
 import { levelProgress } from "@/lib/gamification/xp";
 import { getAllExercises } from "@/lib/content/registry";
+import type { ProgressDbSnapshot } from "@/lib/server/progressDb";
+import { useExamStore } from "@/store/useExamStore";
 import { useProgressStore } from "@/store/useProgressStore";
 
 function formatClock(totalSeconds: number): string {
@@ -22,8 +25,75 @@ function formatDate(iso: string): string {
   });
 }
 
+function parseDownloadFilename(header: string | null, fallback: string): string {
+  const match = header?.match(/filename="([^"]+)"/);
+  return match?.[1] ?? fallback;
+}
+
 export default function ProfilePage() {
   const progress = useProgressStore();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [backupNotice, setBackupNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(
+    null,
+  );
+  const [busy, setBusy] = useState(false);
+
+  async function handleExport(format: "sqlite" | "json") {
+    setBusy(true);
+    setBackupNotice(null);
+    try {
+      const res = await fetch(`/api/progress/export?format=${format}`, { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`Export failed (${res.status})`);
+      }
+      const fallback =
+        format === "sqlite" ? "cka-trainer.db" : "cka-trainer-db.json";
+      const filename = parseDownloadFilename(res.headers.get("content-disposition"), fallback);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      setBackupNotice({ kind: "ok", text: `Saved ${filename}` });
+    } catch (err) {
+      setBackupNotice({ kind: "err", text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleImport(file: File) {
+    setBusy(true);
+    setBackupNotice(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/progress/import", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        snapshot?: ProgressDbSnapshot;
+      };
+      if (!res.ok || !data.snapshot) {
+        throw new Error(data.error || `Import failed (${res.status})`);
+      }
+      useProgressStore.getState().hydrateFromServer(data.snapshot.progress);
+      useExamStore.getState().hydrateFromServer(data.snapshot.examAttempts);
+      setBackupNotice({ kind: "ok", text: `Restored from ${file.name}` });
+    } catch (err) {
+      setBackupNotice({ kind: "err", text: (err as Error).message });
+    } finally {
+      setBusy(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
   const { level, intoLevel, levelSpan, ratio } = levelProgress(progress.xp);
   const streak = currentStreak(progress.activityDates);
   const exerciseTitles = new Map(getAllExercises().map((e) => [e.id, e.title]));
@@ -176,6 +246,69 @@ export default function ProfilePage() {
             )}
           </section>
         </div>
+
+        {/* Backup */}
+        <section className="rounded-xl border border-edge bg-surface p-6">
+          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted">
+            <Database className="h-4 w-4" />
+            Database &amp; Backup
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            Progress is persisted server-side in SQLite (mounted at{" "}
+            <code className="font-mono text-xs text-ink">./data/cka-trainer.db</code>) with a
+            localStorage cache. Export a backup copy or restore from a previous{" "}
+            <code className="font-mono text-xs text-ink">.db</code> /{" "}
+            <code className="font-mono text-xs text-ink">.json</code> file.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleExport("sqlite")}
+              className="flex items-center gap-2 rounded-lg border border-accent/50 bg-accent/10 px-4 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent/20 disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" />
+              Export DB
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleExport("json")}
+              className="flex items-center gap-2 rounded-lg border border-edge px-4 py-2 text-sm text-muted transition-colors hover:border-faint hover:text-ink disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" />
+              Export JSON
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".db,.sqlite,.sqlite3,.json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleImport(file);
+              }}
+            />
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-2 rounded-lg border border-edge px-4 py-2 text-sm text-muted transition-colors hover:border-faint hover:text-ink disabled:opacity-50"
+            >
+              <Upload className="h-4 w-4" />
+              Import backup
+            </button>
+            {backupNotice ? (
+              <span
+                className={`font-mono text-xs ${
+                  backupNotice.kind === "ok" ? "text-success" : "text-danger"
+                }`}
+              >
+                {backupNotice.text}
+              </span>
+            ) : null}
+          </div>
+        </section>
 
         {/* Danger zone */}
         <section className="rounded-xl border border-danger/30 bg-surface p-6">
