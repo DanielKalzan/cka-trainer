@@ -108,7 +108,9 @@ function Runner({
     router.push(`/exam/results/${attemptId}`);
   }
   const finishRef = useRef(finish);
-  finishRef.current = finish;
+  useEffect(() => {
+    finishRef.current = finish;
+  });
 
   useEffect(() => {
     const t = setInterval(() => {
