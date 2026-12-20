@@ -13,6 +13,7 @@ import type { DomainId } from "@/lib/constants/domains";
 import { getExercise } from "@/lib/content/registry";
 import type { CheckResult, TerminalExercise } from "@/lib/types/content";
 import MarkdownView from "@/components/MarkdownView";
+import CopyButton from "@/components/CopyButton";
 import { useProgressStore } from "@/store/useProgressStore";
 import LiveTerminal, { type LiveTerminalHandle } from "./LiveTerminal";
 
@@ -150,6 +151,11 @@ function LiveRunner({ exercise }: { exercise: TerminalExercise }) {
               className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm"
             >
               <span className="mr-2 font-mono text-xs text-warning">hint {i + 1}</span>
+              {hint.startsWith("Full solution") && hint.includes("\n") && (
+                <span className="float-right">
+                  <CopyButton label="Copy solution" text={hint.slice(hint.indexOf("\n") + 1).trimStart()} />
+                </span>
+              )}
               <pre className="mt-1 whitespace-pre-wrap font-mono text-[13px] leading-relaxed text-ink/90">{hint}</pre>
             </div>
           ))}

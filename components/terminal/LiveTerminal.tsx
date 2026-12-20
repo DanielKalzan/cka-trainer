@@ -7,7 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { RotateCcw } from "lucide-react";
+import { ClipboardPaste, RotateCcw } from "lucide-react";
+import CopyButton from "@/components/CopyButton";
 import type { CheckResult } from "@/lib/types/content";
 import type { ServerControlMessage } from "@/lib/types/terminal-protocol";
 import "@xterm/xterm/css/xterm.css";
@@ -56,12 +57,30 @@ const CHECK_TIMEOUT_MS = 30_000;
 const LiveTerminal = forwardRef<LiveTerminalHandle, LiveTerminalProps>(
   function LiveTerminal({ exerciseId, onReady }, ref) {
     const containerRef = useRef<HTMLDivElement>(null);
+    const terminalRef = useRef<import("@xterm/xterm").Terminal | null>(null);
     const wsRef = useRef<WebSocket | null>(null);
     // FIFO of in-flight check requests; the bridge answers them in order.
     const pendingChecksRef = useRef<Array<(r: CheckResult) => void>>([]);
     const [status, setStatus] = useState<ConnectionStatus>("connecting");
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [sessionKey, setSessionKey] = useState(0);
+    const [pasteMessage, setPasteMessage] = useState("");
+
+    async function pasteFromClipboard() {
+      try {
+        if (!navigator.clipboard?.readText) throw new Error("Clipboard unavailable");
+        const text = await navigator.clipboard.readText();
+        if (text && terminalRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
+          terminalRef.current.paste(text);
+          terminalRef.current.focus();
+          setPasteMessage("Pasted");
+        } else {
+          setPasteMessage("Clipboard is empty");
+        }
+      } catch {
+        setPasteMessage("Use your browser’s paste shortcut in the terminal.");
+      }
+    }
 
     // Keep latest callbacks without retriggering the connection effect.
     const onReadyRef = useRef(onReady);
@@ -129,6 +148,7 @@ const LiveTerminal = forwardRef<LiveTerminalHandle, LiveTerminalProps>(
             blue: "#4f8ff7",
           },
         });
+        terminalRef.current = term;
         const fit = new FitAddon();
         term.loadAddon(fit);
         term.open(el);
@@ -210,6 +230,7 @@ const LiveTerminal = forwardRef<LiveTerminalHandle, LiveTerminalProps>(
         resizeObserver?.disconnect();
         ws?.close();
         wsRef.current = null;
+        terminalRef.current = null;
         term?.dispose();
       };
     }, [sessionKey, exerciseId]);
@@ -221,8 +242,9 @@ const LiveTerminal = forwardRef<LiveTerminalHandle, LiveTerminalProps>(
           <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
           <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
           <span className="ml-3 text-xs text-faint">cluster: kind-cka-trainer</span>
+          <div className="ml-auto flex items-center gap-2">
           <span
-            className={`ml-auto text-xs ${
+            className={`text-xs ${
               status === "connected"
                 ? "text-term-green"
                 : status === "disconnected"
@@ -232,7 +254,18 @@ const LiveTerminal = forwardRef<LiveTerminalHandle, LiveTerminalProps>(
           >
             {status === "provisioning" ? "provisioning namespace…" : status}
           </span>
+          <CopyButton text={() => terminalRef.current?.getSelection() ?? ""} label="Copy selection" />
+          <button type="button" onClick={pasteFromClipboard} disabled={status !== "connected"}
+            title="Paste clipboard into terminal"
+            className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-raised hover:text-ink disabled:opacity-50">
+            <ClipboardPaste className="h-3.5 w-3.5" /> Paste
+          </button>
+          </div>
         </div>
+        {pasteMessage && <div role="status" className="flex items-center justify-between px-4 py-1 text-xs text-muted">
+          {pasteMessage}
+          <button type="button" onClick={() => setPasteMessage("")} className="ml-2 underline">Dismiss</button>
+        </div>}
 
         <div className="relative">
           <div ref={containerRef} className="h-96 px-2 py-2" />
