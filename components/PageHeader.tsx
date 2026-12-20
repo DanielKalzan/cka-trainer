@@ -22,8 +22,8 @@ export default function PageHeader({
     <header className="mb-8 space-y-2">
       {breadcrumbs ? <Breadcrumb items={breadcrumbs} /> : null}
       {domain ? <DomainBadge domain={domain} /> : null}
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-      {subtitle ? <p className="text-sm text-muted">{subtitle}</p> : null}
+      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
+      {subtitle ? <p className="max-w-3xl text-sm leading-relaxed text-muted md:text-base">{subtitle}</p> : null}
       {children}
     </header>
   );

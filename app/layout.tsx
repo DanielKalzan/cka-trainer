@@ -31,10 +31,11 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans`}>
         <StoreHydrator />
-        <div className="flex h-screen overflow-hidden">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
+        <div className="flex h-dvh flex-col overflow-hidden md:flex-row">
           <NavSidebar />
-          <main className="flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-10">{children}</div>
+          <main id="main-content" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+            <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-10">{children}</div>
           </main>
         </div>
         <FeedbackToasts />

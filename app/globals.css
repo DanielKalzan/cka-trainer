@@ -15,6 +15,19 @@ body {
   @apply bg-accent/30;
 }
 
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #4f8ff7;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 /* Thin dark scrollbars to match the terminal aesthetic */
 * {
   scrollbar-width: thin;

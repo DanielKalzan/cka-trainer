@@ -18,7 +18,7 @@ export default function Breadcrumb({ items }: { items: Crumb[] }) {
               {item.label}
             </Link>
           ) : (
-            <span className="text-ink">{item.label}</span>
+            <span aria-current="page" className="text-ink">{item.label}</span>
           )}
         </span>
       ))}

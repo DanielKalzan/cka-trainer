@@ -1,41 +1,25 @@
-import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import ContentCard from "@/components/ContentCard";
 import { DOMAINS } from "@/lib/constants/domains";
+import { getLessons } from "@/lib/content/registry";
 
 export default function LearnPage() {
   return (
     <>
-      <PageHeader
-        title="Learning Path"
-        subtitle="Five domains, weighted like the real exam. Start anywhere."
-      />
-      <ol className="space-y-3">
+      <PageHeader title="Learning Path" subtitle="Five domains, weighted like the real exam. Start anywhere." />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {DOMAINS.map((domain) => {
           const Icon = domain.icon;
           return (
-            <li key={domain.id}>
-              <Link
-                href={`/learn/${domain.id}`}
-                className="flex items-center gap-4 rounded-xl border border-edge bg-surface p-5 transition-colors hover:border-faint"
-              >
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                  style={{ backgroundColor: `${domain.color}1a`, color: domain.color }}
-                >
-                  <Icon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium">{domain.name}</div>
-                  <div className="truncate text-sm text-muted">{domain.tagline}</div>
-                </div>
-                <span className="font-mono text-sm text-muted">
-                  {Math.round(domain.weight * 100)}%
-                </span>
-              </Link>
-            </li>
+            <ContentCard key={domain.id} href={`/learn/${domain.id}`} title={domain.name}
+              description={domain.tagline} color={domain.color} icon={<Icon className="h-5 w-5" />}
+              meta={<div className="flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-3">
+                <span>{getLessons(domain.id).length} lessons</span>
+                <span className="font-mono">{Math.round(domain.weight * 100)}% of exam</span>
+              </div>} />
           );
         })}
-      </ol>
+      </div>
     </>
   );
 }
